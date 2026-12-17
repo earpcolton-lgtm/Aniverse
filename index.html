@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101326">
+<title>AniVerse — Your animation universe</title>
+<style>
+:root{--bg:#101326;--panel:#1b2039;--panel2:#252b49;--text:#f7f7ff;--muted:#b6bdd8;--accent:#a78bfa;--pink:#f472b6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101326ed;backdrop-filter:blur(12px);padding:16px 18px;border-bottom:1px solid #ffffff16;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;letter-spacing:1.5px;font-size:1.25rem}.logo span{color:var(--accent)}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:10px 14px;background:var(--accent);color:#17132a;font-weight:750;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text)}button.active{outline:2px solid var(--pink)}
+main{max-width:1050px;margin:auto;padding:18px 16px 100px}
+.hero{min-height:310px;border-radius:24px;padding:26px;display:flex;flex-direction:column;justify-content:end;overflow:hidden;position:relative;background:linear-gradient(90deg,#17152beF,#17152b55),linear-gradient(0deg,#17152b,#42346b);isolation:isolate}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 78% 24%,#f472b6aa,transparent 27%),radial-gradient(circle at 72% 70%,#8b5cf6aa,transparent 38%)}
+.eyebrow{color:#e9d5ff;font-size:.75rem;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(2rem,8vw,3.6rem);margin:8px 0}.hero p{color:#e5e2f6;max-width:540px;margin:0 0 16px}
+.section{margin-top:28px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.section h2{font-size:1.25rem;margin:0 0 12px}
+.searchrow{display:flex;gap:8px;margin:18px 0 12px}.searchrow input{flex:1;min-width:0}
+input,select{background:var(--panel);border:1px solid #ffffff20;color:var(--text);padding:12px;border-radius:12px;width:100%}
+.filters{display:flex;gap:8px;overflow:auto;padding:4px 1px 12px}.filters button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid #ffffff12;border-radius:16px;overflow:hidden}
+.poster{height:145px;display:grid;place-items:center;font-size:3.3rem;background:linear-gradient(135deg,#34315f,#814a83)}
+.cardbody{padding:11px}.card h3{font-size:.98rem;margin:0 0 5px}.meta{font-size:.78rem;color:var(--muted);min-height:34px}.card button{width:100%;margin-top:9px;padding:8px;font-size:.83rem}
+.panel{background:var(--panel);padding:16px;border-radius:18px;border:1px solid #ffffff12}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#171a30f2;backdrop-filter:blur(12px);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));border-top:1px solid #ffffff1c}
+.nav button{background:transparent;color:var(--muted);padding:7px 8px;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:3px}.nav button.active{color:#e9d5ff;background:#ffffff10}
+.hidden{display:none!important}.empty{color:var(--muted);padding:18px;text-align:center}.small{font-size:.82rem;color:var(--muted)}
+.detail{display:flex;gap:16px;align-items:flex-start}.detail .poster{width:115px;flex:none;height:150px;border-radius:14px}
+footer{color:var(--muted);font-size:.75rem;text-align:center;margin:30px 0}
+@media(min-width:700px){main{padding-top:26px}.hero{min-height:390px}.poster{height:175px}}
+</style>
+</head>
+<body>
+<header><div class="logo">ANI<span>VERSE</span> ✦</div><span class="small">Your animation universe</span></header>
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="eyebrow">FEATURED PICK</div><h1 id="heroTitle">One Piece</h1>
+  <p id="heroDesc">A huge adventure filled with unforgettable characters, mysteries and discoveries.</p>
+  <div><button onclick="showPage('discover')">Explore titles</button> <button class="secondary" onclick="nextFeatured()">Next featured ↗</button></div>
+ </div>
+ <div class="section"><div class="section-head"><h2>Popular picks</h2><span class="small">A starter collection</span></div><div class="grid" id="popularGrid"></div></div>
+ <div class="section"><h2>Continue your journey</h2><div class="panel small" id="continueBox">Add a title to your library and it will appear here.</div></div>
+</section>
+<section id="library" class="hidden">
+ <div class="section-head"><h2>My Library</h2><span class="small" id="libraryCount">0 titles</span></div>
+ <div class="searchrow"><input id="librarySearch" placeholder="Search your library…" oninput="renderLibrary()"></div>
+ <div class="filters" id="libraryFilters">
+  <button class="active" data-filter="All" onclick="setLibraryFilter('All',this)">All</button>
+  <button class="secondary" data-filter="Anime" onclick="setLibraryFilter('Anime',this)">Anime</button>
+  <button class="secondary" data-filter="Manga" onclick="setLibraryFilter('Manga',this)">Manga</button>
+  <button class="secondary" data-filter="Animation" onclick="setLibraryFilter('Animation',this)">Western animation</button>
+ </div>
+ <div class="grid" id="libraryGrid"></div>
+</section>
+<section id="discover" class="hidden">
+ <h2>Discover</h2><p class="small">Search the starter catalog. We can expand it with a larger catalogue source later.</p>
+ <div class="searchrow"><input id="discoverSearch" placeholder="Search anime, manga and cartoons…" oninput="renderDiscover()"></div>
+ <div class="filters">
+  <button class="active" onclick="setDiscoverFilter('All',this)">All</button><button class="secondary" onclick="setDiscoverFilter('Anime',this)">Anime</button><button class="secondary" onclick="setDiscoverFilter('Manga',this)">Manga</button><button class="secondary" onclick="setDiscoverFilter('Animation',this)">Western animation</button>
+ </div>
+ <div class="grid" id="discoverGrid"></div>
+</section>
+<section id="watch" class="hidden">
+ <h2>Watch Guide</h2><div class="panel"><h3>Viewing order & canon guide</h3><p class="small">This section will hold season order, movies, specials, canon status and filler notes. We'll add verified guides series by series so the order is accurate.</p></div>
+ <div class="section panel"><h3>Where to watch</h3><p class="small">Streaming availability changes by country and over time. We'll add checked service links to each title rather than guessing.</p></div>
+</section>
+<section id="ai" class="hidden">
+ <h2>Anime AI ✨</h2><div class="panel"><p><b>Your spoiler-safe entertainment assistant</b></p><p class="small">Planned features: recommendations based on your library, watch-order questions, canon explanations and spoiler-aware answers.</p><p class="small">The AI connection is not active in this starter version. It will need a secure service connection; never paste a private API key into a public website.</p></div>
+</section>
+<footer>AniVerse starter prototype · Your library is saved in this browser on this device.</footer>
+</main>
+<nav class="nav">
+ <button class="active" onclick="showPage('home',this)">⌂<span>Home</span></button>
+ <button onclick="showPage('library',this)">▣<span>Library</span></button>
+ <button onclick="showPage('discover',this)">⌕<span>Discover</span></button>
+ <button onclick="showPage('watch',this)">☷<span>Watch</span></button>
+ <button onclick="showPage('ai',this)">✧<span>AI</span></button>
+</nav>
+<script>
+const catalog=[
+{name:"One Piece",type:"Anime",genre:"Adventure · Action",emoji:"🏴‍☠️"},
+{name:"Jujutsu Kaisen",type:"Anime",genre:"Action · Supernatural",emoji:"👊"},
+{name:"Dandadan",type:"Anime",genre:"Action · Comedy",emoji:"👽"},
+{name:"Solo Leveling",type:"Anime",genre:"Fantasy · Action",emoji:"⚔️"},
+{name:"Frieren: Beyond Journey's End",type:"Anime",genre:"Fantasy · Adventure",emoji:"✨"},
+{name:"Attack on Titan",type:"Anime",genre:"Action · Mystery",emoji:"🪽"},
+{name:"Demon Slayer",type:"Anime",genre:"Action · Fantasy",emoji:"🌸"},
+{name:"Sakamoto Days",type:"Manga",genre:"Action · Comedy",emoji:"🛒"},
+{name:"Berserk",type:"Manga",genre:"Dark fantasy",emoji:"🗡️"},
+{name:"Kagurabachi",type:"Manga",genre:"Action · Fantasy",emoji:"⚡"},
+{name:"Avatar: The Last Airbender",type:"Animation",genre:"Adventure · Fantasy",emoji:"🌊"},
+{name:"Invincible",type:"Animation",genre:"Superhero · Sci-fi",emoji:"🦸"},
+{name:"Arcane",type:"Animation",genre:"Fantasy · Drama",emoji:"🔮"},
+{name:"Kipo and the Age of Wonderbeasts",type:"Animation",genre:"Adventure",emoji:"🐆"},
+{name:"One-Punch Man",type:"Anime",genre:"Action · Comedy",emoji:"💥"},
+{name:"Mob Psycho 100",type:"Anime",genre:"Action · Comedy",emoji:"🌪️"}
+];
+let library=JSON.parse(localStorage.getItem("aniverseLibrary")||"[]"), featured=0,libFilter="All",discFilter="All";
+function save(){localStorage.setItem("aniverseLibrary",JSON.stringify(library));}
+function card(item,button=true){let added=library.some(x=>x.name===item.name);return `<article class="card"><div class="poster">${item.emoji}</div><div class="cardbody"><h3>${item.name}</h3><div class="meta">${item.type} · ${item.genre}</div>${button?`<button class="${added?'secondary':''}" onclick="toggleTitle('${item.name.replace(/'/g,"\\'")}')">${added?'✓ In library':'+ Add to library'}</button>`:''}</div></article>`}
+function renderPopular(){document.getElementById("popularGrid").innerHTML=catalog.slice(0,6).map(x=>card(x)).join("")}
+function renderDiscover(){let q=(document.getElementById("discoverSearch").value||"").toLowerCase();document.getElementById("discoverGrid").innerHTML=catalog.filter(x=>(discFilter==="All"||x.type===discFilter)&&(`${x.name} ${x.genre}`.toLowerCase().includes(q))).map(x=>card(x)).join("")||'<div class="empty">No matching titles in this starter catalog.</div>'}
+function renderLibrary(){let q=(document.getElementById("librarySearch").value||"").toLowerCase();let list=library.filter(x=>(libFilter==="All"||x.type===libFilter)&&x.name.toLowerCase().includes(q));document.getElementById("libraryCount").textContent=`${library.length} titles`;document.getElementById("libraryGrid").innerHTML=list.map(x=>card(x,false)).join("")||'<div class="empty">Your library is empty. Visit Discover to add titles.</div>';document.getElementById("continueBox").textContent=library.length?library.slice(0,4).map(x=>x.name).join(" · "):"Add a title to your library and it will appear here."}
+function toggleTitle(name){let item=catalog.find(x=>x.name===name);if(!item)return;library=library.some(x=>x.name===name)?library.filter(x=>x.name!==name):[...library,item];save();renderPopular();renderDiscover();renderLibrary()}
+function setLibraryFilter(v,el){libFilter=v;document.querySelectorAll("#libraryFilters button").forEach(b=>{b.classList.remove("active");b.classList.add("secondary")});el.classList.add("active");el.classList.remove("secondary");renderLibrary()}
+function setDiscoverFilter(v,el){discFilter=v;document.querySelectorAll("#discover .filters button").forEach(b=>{b.classList.remove("active");b.classList.add("secondary")});el.classList.add("active");el.classList.remove("secondary");renderDiscover()}
+function showPage(id,el){["home","library","discover","watch","ai"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));if(el)el.classList.add("active");else [...document.querySelectorAll(".nav button")].find(b=>b.textContent.toLowerCase().includes(id==="watch"?"watch":id))?.classList.add("active");if(id==="library")renderLibrary();if(id==="discover")renderDiscover()}
+function nextFeatured(){featured=(featured+1)%catalog.length;document.getElementById("heroTitle").textContent=catalog[featured].name;document.getElementById("heroDesc").textContent=`${catalog[featured].genre} · Explore this title in AniVerse.`}
+renderPopular();renderDiscover();renderLibrary();
+</script>
+</body>
+</html>
